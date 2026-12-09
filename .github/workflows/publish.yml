@@ -32,6 +32,30 @@ jobs:
 
       - name: Pruebas de integracion
         run: npm run test:integration
+  sbom:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el codigo
+        uses: actions/checkout@v4
+
+      - name: Preparar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Generar inventario SBOM
+        run: npm run sbom
+
+      - name: Guardar SBOM como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: dist/sbom.cdx.json
 
   publish:
     needs: verify
